@@ -1,0 +1,102 @@
+<!-- ... existing code ... -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl border-2 ${db.appControls.attendanceOpen ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50/60'} flex items-center justify-between gap-3">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${db.appControls.attendanceOpen ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                                    ${db.appControls.attendanceOpen ? '● ON (GURU AKTIF)' : '● OFF (GURU TERKUNCI)'}
+                                </span>
+                                <p class="font-extrabold text-sm text-slate-900 mt-1.5">Akses Absensi untuk Guru</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${db.appControls.attendanceOpen ? 'Guru diizinkan mencatat kehadiran siswa & guru.' : 'Guru dikunci agar tidak bisa sembarangan mengabsen.'}</p>
+                            </div>
+                            <button type="button" onclick="toggleFeatureAccess('attendanceOpen')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold text-white shadow transition shrink-0 ${db.appControls.attendanceOpen ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}">
+                                ${db.appControls.attendanceOpen ? 'Matikan (OFF)' : 'Hidupkan (ON)'}
+                            </button>
+                        </div>
+
+                        <div class="p-4 rounded-2xl border-2 ${db.appControls.gradingOpen ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50/60'} flex items-center justify-between gap-3">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${db.appControls.gradingOpen ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                                    ${db.appControls.gradingOpen ? '● ON (GURU AKTIF)' : '● OFF (GURU TERKUNCI)'}
+                                </span>
+                                <p class="font-extrabold text-sm text-slate-900 mt-1.5">Akses Input & Edit Nilai Guru</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${db.appControls.gradingOpen ? 'Guru diizinkan menginput & merubah nilai siswa.' : 'Guru dikunci agar tidak bisa merubah nilai siswa.'}</p>
+                            </div>
+                            <button type="button" onclick="toggleFeatureAccess('gradingOpen')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold text-white shadow transition shrink-0 ${db.appControls.gradingOpen ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}">
+                                ${db.appControls.gradingOpen ? 'Matikan (OFF)' : 'Hidupkan (ON)'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+<!-- ... existing code ... -->
+        // =========================================================================
+        // 7. MODUL ABSENSI WAJAH & MANUAL (SISWA & GURU | MASUK & KELUAR KELAS)
+        // =========================================================================
+        function renderGuruAbsensiView(container) {
+            if (!db.appControls.attendanceOpen && currentRole === 'guru') {
+                stopCameraIfRunning();
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border-2 border-rose-200 p-8 text-center space-y-4 shadow-sm">
+                        <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="lock" class="w-8 h-8"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold uppercase">Status Panel Operator: OFF</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Akses Absensi Guru Sedang Dikunci Operator</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">Untuk menjaga ketertiban pencatatan kehadiran, <strong>Operator Sekolah</strong> sedang menonaktifkan panel absensi bagi Guru. Guru hanya dapat mengabsen setelah Operator mengaktifkan panel ke posisi <strong>ON</strong>.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isTeacher = attendanceTargetType === 'teacher';
+<!-- ... existing code ... -->
+        function recordPersonAttendance(personId, statusOverride, methodLabel, confidenceScore) {
+            if (!db.appControls.attendanceOpen && currentRole === 'guru') {
+                showToast("Akses absensi untuk Guru sedang dikunci (OFF) oleh Operator.", "error");
+                return;
+            }
+            const today = getTodayIso();
+<!-- ... existing code ... -->
+        function markCheckoutOnly(recordId) {
+            if (!db.appControls.attendanceOpen && currentRole === 'guru') {
+                showToast("Akses absensi untuk Guru sedang dikunci (OFF) oleh Operator.", "error");
+                return;
+            }
+            const rec = db.attendanceRecords.find(r => r.id === recordId);
+<!-- ... existing code ... -->
+        function submitAttendance(e) {
+            e.preventDefault();
+            if (!db.appControls.attendanceOpen && currentRole === 'guru') {
+                showToast("Akses absensi untuk Guru sedang dikunci (OFF) oleh Operator.", "error");
+                return;
+            }
+            const personId = document.getElementById('attStudentSelect').value;
+<!-- ... existing code ... -->
+        // =========================================================================
+        // 9. MODUL PENILAIAN SISWA & JURNAL MENGAJAR GURU
+        // =========================================================================
+        function renderGuruPenilaianView(container) {
+            if (!db.appControls.gradingOpen && currentRole === 'guru') {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border-2 border-rose-200 p-8 text-center space-y-4 shadow-sm">
+                        <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="lock" class="w-8 h-8"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold uppercase">Status Panel Operator: OFF</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Akses Input & Edit Nilai Sedang Dikunci Operator</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto"><strong>Operator Sekolah</strong> sedang menonaktifkan panel penilaian agar nilai siswa tidak berubah sewaktu-waktu. Anda tetap dapat melihat hasil nilai pada menu <strong>Rekap Word & Logo</strong>.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const classes = [...new Set(db.students.map(s => s.className))];
+<!-- ... existing code ... -->
+        function saveStudentGrade(studentId) {
+            if (!db.appControls.gradingOpen && currentRole === 'guru') {
+                showToast("Akses input & edit nilai untuk Guru sedang dikunci (OFF) oleh Operator.", "error");
+                return;
+            }
+            const subjectId = document.getElementById('gradeSubjectSelect').value;
+<!-- ... existing code ... -->
